@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report suspected vulnerabilities in tls-cert-watchdog by email to security@errant.solutions (see also
+Please report suspected vulnerabilities in tls-cert-watchdog by email to security@support.errant.solutions (see also
 https://errant.solutions/.well-known/security.txt). Include the version (`tls-cert-watchdog --version`), what you
 ran, and what you expected to happen. Please do not open a public issue for a vulnerability.
 
