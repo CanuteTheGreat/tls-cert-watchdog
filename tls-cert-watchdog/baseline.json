@@ -1,6 +1,6 @@
 {
  "id": "tls-cert-watchdog",
- "last_full": "2026-11-25",
+ "last_full": "2026-12-02",
  "sha": "464f572b98d0bb4753d59495cfdc75115e2ba831",
  "survivors": [
   "cert_watch.x__main__mutmut_210",
