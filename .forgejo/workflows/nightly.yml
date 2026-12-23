@@ -24,6 +24,10 @@ concurrency:
   group: "replace:${{ github.workflow }}@${{ github.ref }}"
   cancel-in-progress: false
 
+# Least privilege: the nightly run only reads the repo (no secrets, no pushes).
+permissions:
+  contents: read
+
 jobs:
   mutation:
     # shared mutation/chaos lane (arch-independent, so x86 and arm64 slots on rw-man-01..05 since 2026-10-18,
