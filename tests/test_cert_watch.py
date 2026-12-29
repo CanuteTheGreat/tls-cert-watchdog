@@ -392,7 +392,10 @@ class TestCli(Base):
     def test_no_hosts_is_usage_error(self):
         p = self.run_tool()
         self.assertEqual(p.returncode, 2)
-        self.assertIn("no hosts given", p.stderr)
+        self.assertIn("usage: tls-cert-watchdog", p.stderr)  # no arguments at all: the help
+        p = self.run_tool("--json")
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("tls-cert-watchdog: error: no hosts given (pass host names", p.stderr)
 
     def test_bad_port_is_usage_error(self):
         p = self.run_tool("localhost:notaport")

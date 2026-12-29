@@ -483,17 +483,20 @@ class TestMain(unittest.TestCase):
                 self.assertEqual(calls[0][0][4], want)
         code, _, err, calls = self.run_main("a.test", "--starttls", "gopher")
         self.assertEqual((code, calls), (2, []))
-        self.assertIn("invalid choice: 'gopher'", err)
+        self.assertIn("error: invalid value 'gopher' for --starttls (choose from smtp, imap", err)
 
     def test_fail_on_choices(self):
         code, _, err, _ = self.run_main("a.test", "--fail-on", "critical")
         self.assertEqual(code, 2)
-        self.assertIn("invalid choice: 'critical'", err)
+        self.assertIn("error: invalid value 'critical' for --fail-on (choose from high, medium, low, never)", err)
 
     def test_no_hosts_message(self):
+        code, _, err, _ = self.run_main("--json")
+        self.assertEqual(code, 2)
+        self.assertIn("error: no hosts given (pass host names as arguments or list them in --file)", err)
         code, _, err, _ = self.run_main()
         self.assertEqual(code, 2)
-        self.assertIn("error: no hosts given (pass as arguments or via --file)", err)
+        self.assertIn("usage: tls-cert-watchdog", err)
 
     def test_file_targets_and_comments(self):
         with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
@@ -503,7 +506,7 @@ class TestMain(unittest.TestCase):
         self.assertEqual([c[0][:2] for c in calls], [("a.test", 443), ("b.test", 8443)])
         code, _, err, _ = self.run_main("--file", f.name + ".missing")
         self.assertEqual(code, 2)
-        self.assertIn("can't read --file", err)
+        self.assertIn("tls-cert-watchdog: error: cannot read --file", err)
 
     def test_exit_gate_per_level(self):
         def res(severity):
@@ -532,20 +535,19 @@ class TestMain(unittest.TestCase):
         self.assertEqual(code, 0)
         flat = " ".join(out.split())
         self.assertTrue(out.startswith("usage: tls-cert-watchdog"), out[:60])
-        for line in cert_watch.__doc__.strip().splitlines():
-            if line.strip():
-                self.assertIn(line.rstrip(), out)           # RawDescriptionHelpFormatter keeps the layout
+        self.assertIn("\nCheck TLS certificates and server configuration for expiry and weak settings.\n", out)
+        self.assertNotIn("cert-watch ", out)
         for text in (
                 "[scheme://]host[:port] to check (schemes: smtp, submission, imap, pop3, ftp, postgres, https)",
                 "file with one [scheme://]host[:port] per line",
                 "force a STARTTLS protocol for every target (default: from the scheme or well-known port)",
                 "HIGH-severity threshold for days until expiry (default 14)",
-                "machine-readable JSON output",
-                "per-connection timeout in seconds (default 10)",
+                "print one JSON document instead of text",
+                "give up on each connection (and the webhook request) after SECONDS (default 10)",
                 "don't try each TLS version separately (one handshake per host instead of five)",
-                "lowest severity that makes the exit code 1 (default: high)",
+                "exit 1 when a finding is at or above this severity",
                 "ask the certificate's OCSP responder whether it is revoked (needs the server's chain: Python 3.13+)",
-                "{smtp,imap,pop3,ftp,postgres,none}", "{high,medium,low,never}"):
+                "one of: smtp, imap, pop3, ftp, postgres, none", "{high,medium,low,never}"):
             self.assertIn(text, flat)
 
 

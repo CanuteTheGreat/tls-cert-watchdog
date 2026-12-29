@@ -460,38 +460,34 @@ class TestNoCertificate(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- command line
-EXPECTED_HELP = (
-    "hosts [scheme://]host[:port] to check (schemes: smtp, submission, imap, pop3, ftp, postgres, https) "
-    "{OPTIONS}: -h, --help show this help message and exit --version show program's version number and exit "
-    "--file FILE file with one [scheme://]host[:port] per line "
-    "--starttls {smtp,imap,pop3,ftp,postgres,none} force a STARTTLS protocol for every target "
-    "(default: from the scheme or well-known port) "
-    "--warn-days WARN_DAYS HIGH-severity threshold for days until expiry (default 14) "
-    "--json machine-readable JSON output "
-    "-q, --quiet print nothing to stdout (exit code and stderr errors only) "
-    "--timeout TIMEOUT per-connection timeout in seconds (default 10) "
-    "--no-protocol-scan don't try each TLS version separately (one handshake per host instead of five) "
-    "--fail-on {high,medium,low,never} lowest severity that makes the exit code 1 (default: high) "
-    "--ocsp ask the certificate's OCSP responder whether it is revoked (needs the server's chain: Python 3.13+) "
-    "--chain list every certificate the server sent (subject, issuer, expiry) in the text report (Python 3.13+) "
-    "--webhook URL POST a JSON summary (Slack/Discord/Mattermost compatible) to URL when there are findings at or above --fail-on (not sent with --fail-on never) "
-    "Exit codes: 0 clean, 1 findings (an unreachable host is a HIGH finding, legacy), "
-    "2 usage or input error, 3 unexpected error.")
-
-
 class TestHelpBody(unittest.TestCase):
     def test_whole_help_body(self):
         out = io.StringIO()
-        with mock.patch.dict(os.environ, {"COLUMNS": "80"}), contextlib.redirect_stdout(out):
+        with mock.patch.dict(os.environ, {"COLUMNS": "200", "NO_COLOR": "1"}), contextlib.redirect_stdout(out):
             with self.assertRaises(SystemExit) as cm:
                 cert_watch.main(["--help"])
         self.assertEqual(cm.exception.code, 0)
-        flat = " ".join(out.getvalue().split())
-        body = flat[flat.index("positional arguments:") + len("positional arguments:"):].strip()
-        for title in ("optional arguments:", "options:"):          # the title differs across Pythons
-            body = body.replace(" " + title + " ", " {OPTIONS}: ")
-        body = body.replace("{OPTIONS}: ", "{OPTIONS}: ", 1)
-        self.assertEqual(body.replace("{OPTIONS}:", "{OPTIONS}:"), EXPECTED_HELP)
+        text = out.getvalue()
+        self.assertLessEqual(max(len(line) for line in text.splitlines()), 80)
+        flat = " ".join(text.split())
+        for want in (
+                "Check TLS certificates and server configuration for expiry and weak settings.",
+                "Target: hosts [scheme://]host[:port] to check (schemes: smtp, submission, imap, pop3, ftp, postgres, https)",
+                "--file FILE file with one [scheme://]host[:port] per line",
+                "--starttls STARTTLS force a STARTTLS protocol for every target (default: from the scheme or well-known port) (one of: smtp, imap, pop3, ftp, postgres, none)",
+                "Checks: --warn-days DAYS HIGH-severity threshold for days until expiry (default 14)",
+                "--no-protocol-scan don't try each TLS version separately (one handshake per host instead of five)",
+                "--ocsp ask the certificate's OCSP responder whether it is revoked (needs the server's chain: Python 3.13+)",
+                "Output: --json print one JSON document instead of text",
+                "-q, --quiet print nothing on stdout",
+                "--chain list every certificate the server sent (subject, issuer, expiry) in the text report (Python 3.13+)",
+                "Failing: --fail-on {high,medium,low,never} exit 1 when a finding is at or above this severity",
+                "--webhook URL POST a JSON summary (Slack/Discord/Mattermost compatible) to URL when there are findings at or above --fail-on (not sent with --fail-on never)",
+                "Network: --timeout SECONDS give up on each connection (and the webhook request) after SECONDS (default 10)",
+                "Examples: $ tls-cert-watchdog example.com example.org:8443",
+                "Exit codes: 0 no finding at or above --fail-on 1 at least one finding at or above --fail-on; an unreachable host is a HIGH finding, so it exits 1",
+                "2 usage or input error", "3 unexpected error"):
+            self.assertIn(want, flat)
 
 
 if __name__ == "__main__":

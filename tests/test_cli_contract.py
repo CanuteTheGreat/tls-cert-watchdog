@@ -49,12 +49,12 @@ class TestExitCodes(Contract):
             rc, out, err = self.cli(*a)
             self.assertEqual(rc, 2, a)
             self.assertEqual(out, "", a)
-            self.assertIn("usage:", err)
+            self.assertTrue("usage:" in err or "tls-cert-watchdog: error:" in err, a)
 
     def test_missing_input_file_is_2(self):
         rc, out, err = self.cli("--file", os.path.join(self.tmp, "missing.txt"))
         self.assertEqual((rc, out), (2, ""))
-        self.assertIn("can't read --file", err)
+        self.assertIn("tls-cert-watchdog: error: cannot read --file", err)
 
     def test_unreachable_host_keeps_documented_legacy_code_1(self):
         s = self.serve("gone", days_valid=200)
@@ -67,11 +67,11 @@ class TestExitCodes(Contract):
         buf = io.StringIO()
         with mock.patch.object(tool, "_main", side_effect=RuntimeError("boom")), redirect_stderr(buf):
             self.assertEqual(tool.main(["a.test"]), 3)
-        self.assertIn("RuntimeError: boom", buf.getvalue())
+        self.assertIn("tls-cert-watchdog: error: unexpected RuntimeError: boom (", buf.getvalue())
         buf = io.StringIO()
         with mock.patch.object(tool, "check_host", side_effect=ValueError("bad")), redirect_stderr(buf):
             self.assertEqual(tool.main(["a.test"]), 3)
-        self.assertEqual(buf.getvalue(), "tls-cert-watchdog: error: ValueError: bad\n")
+        self.assertRegex(buf.getvalue(), r"^tls-cert-watchdog: error: unexpected ValueError: bad \(.+\)\n$")
 
 
 class TestJson(Contract):
@@ -98,7 +98,7 @@ class TestJson(Contract):
     def test_usage_error_leaves_stdout_empty(self):
         rc, out, err = self.cli("--json")
         self.assertEqual((rc, out), (2, ""))
-        self.assertIn("usage:", err)
+        self.assertIn("tls-cert-watchdog: error: no hosts given", err)
 
     def test_runtime_error_leaves_stdout_empty(self):
         out = io.StringIO()

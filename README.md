@@ -20,13 +20,14 @@ warning page.
 
 ```sh
 pipx install git+https://git.canutethegreat.com/CanuteTheGreat/tls-cert-watchdog.git        # latest release branch; puts `tls-cert-watchdog` on PATH
-pipx install git+https://git.canutethegreat.com/CanuteTheGreat/tls-cert-watchdog.git@v2.0.0  # a pinned release
+pipx install git+https://git.canutethegreat.com/CanuteTheGreat/tls-cert-watchdog.git@v2.1.0  # a pinned release
 brew install canutethegreat/errant-tools/tls-cert-watchdog   # after: brew tap canutethegreat/errant-tools https://git.canutethegreat.com/CanuteTheGreat/homebrew-errant-tools
 scoop install errant-tools/tls-cert-watchdog                 # after: scoop bucket add errant-tools https://git.canutethegreat.com/CanuteTheGreat/scoop-errant-tools
 ```
 
 Or download the single file (stdlib-only Python 3.8+) and run it directly:
-`curl -fsSLO https://errant.solutions/downloads/cert_watch.py && python3 cert_watch.py --help`.
+`curl -fsSLO https://errant.solutions/downloads/tls-cert-watchdog.py && python3 tls-cert-watchdog.py --help`.
+The download is named like the command: `tls-cert-watchdog.py` (the old name `cert_watch.py` redirects).
 Every [release](https://git.canutethegreat.com/CanuteTheGreat/tls-cert-watchdog/releases) has a changelog, the wheel, the sdist and a `SHA256SUMS` file.
 The checksums are signed (`SHA256SUMS.asc`). Verify: `gpg --verify SHA256SUMS.asc SHA256SUMS` (key: https://errant.solutions/signing-key.asc, fingerprint `5439 3549 39B9 C055 2A68  E9BB E323 A6A3 AC0A 6506`, also in `keys/release-signing.asc`).
 Not on PyPI yet, so plain `pipx install tls-cert-watchdog` doesn't work until it's published there.
@@ -44,6 +45,7 @@ tls-cert-watchdog --starttls smtp mx.example.com:2525  # force a STARTTLS dialec
 tls-cert-watchdog --file hosts.txt                     # one [scheme://]host[:port] per line
 tls-cert-watchdog --json example.com                   # machine-readable
 tls-cert-watchdog --fail-on medium example.com         # stricter CI gate
+tls-cert-watchdog --timeout 5 example.com              # give up on a connection after 5 s
 ```
 
 STARTTLS is picked automatically from the scheme or the well-known port (25/587
@@ -58,9 +60,21 @@ Exit codes (the shared Errant Solutions CLI contract, see [docs/CLI-CONTRACT.md]
 | 0 | no finding at or above `--fail-on` (default `high`) on any host |
 | 1 | at least one such finding (expired, expiring soon, untrusted, legacy protocol accepted, weak cipher/signature/key...) |
 | 2 | usage error, or a `--file` that can't be read |
-| 3 | unexpected runtime error |
+| 3 | unexpected runtime error (one `error:` line on stderr, never a traceback) |
 
-Legacy, kept so existing scripts keep working: a host that can't be reached is reported as a HIGH finding ("Connection failed"), so it gives exit `1`, not `3`.
+A host that can't be reached is reported as a HIGH finding ("Connection failed"), so it gives exit `1`, not `3`.
+This stays as it is (it is documented, not a removed legacy code) and no extra stderr line is printed for it.
+
+`--fail-on high|medium|low|never` (default `high`) sets the lowest severity that makes the exit code 1; `never`
+always exits 0 for findings. The values are the same as before 2.1.0 and there are no aliases: the default `high`
+gives exactly the exit codes of 2.0.0. With `--fail-on never` an unreachable host exits 0 too.
+
+`--timeout SECONDS` (default 10) limits each connection (and the `--webhook` request).
+
+Running the tool with no arguments prints the help on stderr and exits 2; options without any host
+(`tls-cert-watchdog --json`) exit 2 with `no hosts given`. Every error is one line,
+`tls-cert-watchdog: error: <what happened> (<what to do>)`, a mistyped option or value gets a `did you mean`
+hint, and option names cannot be abbreviated.
 
 `--json` prints one object: `schema_version` (currently 1), `tool`, `version`, `exit_code` and `results` (the per-host list that was the whole output before 2.0.0); the JSON Schema is [schema/tls-cert-watchdog.schema.json](schema/tls-cert-watchdog.schema.json).
 `--quiet` (`-q`) prints nothing on stdout, so the exit code is the whole answer (`--webhook` still fires; errors always go to stderr).

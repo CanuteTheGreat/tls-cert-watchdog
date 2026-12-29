@@ -456,7 +456,7 @@ class TestCliContract(Base):
         self.assertEqual([(r["host"], r["port"]) for r in json.loads(p.stdout)["results"]], [("localhost", port)])
         p = self.run_tool("--file", os.path.join(self.tmp, "missing.txt"))
         self.assertEqual(p.returncode, 2)
-        self.assertIn("error: can't read --file: [Errno 2] No such file or directory", p.stderr)
+        self.assertIn("tls-cert-watchdog: error: cannot read --file", p.stderr)
         p = self.run_tool("gopher://example.com")
         self.assertIn("error: bad [scheme://]host[:port]: unknown scheme gopher:// (use ftp, https, imap, pop3, "
                       "postgres, postgresql, smtp, submission, tls)", p.stderr)

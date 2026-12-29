@@ -161,7 +161,7 @@
   },
   {
    "id": "exit-codes",
-   "text": "| 3 | unexpected runtime error |",
+   "text": "| 3 | unexpected runtime error (one `error:` line on stderr, never a traceback) |",
    "tests": [
     "tests/test_cert_watch.py::TestCli::test_all_healthy_exit_zero",
     "tests/test_cert_watch.py::TestCli::test_no_hosts_is_usage_error",
@@ -235,7 +235,7 @@
   },
   {
    "id": "install-download",
-   "text": "https://errant.solutions/downloads/cert_watch.py",
+   "text": "https://errant.solutions/downloads/tls-cert-watchdog.py",
    "tests": [
     "ci/install-channels.sh#https://errant.solutions/downloads/$FILE"
    ]

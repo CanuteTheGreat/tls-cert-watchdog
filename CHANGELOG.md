@@ -2,6 +2,24 @@
 
 All notable changes. Versions are git tags; each tag has a Forgejo release with checksums.
 
+## 2.1.0 - 2026-12-29
+
+- Command-line standard (errant.solutions CLI standard): `--help` is at most 80 columns and has the sections
+  Target, Checks, Output, Failing, Network, Examples and Exit codes; the title "cert-watch" is gone from the help
+  (the command is `tls-cert-watchdog`).
+- Download name is the command name: `tls-cert-watchdog.py` (README, help, docs); the old name `cert_watch.py` redirects.
+- `--timeout SECONDS` is listed under Network (default 10, unchanged); it must be a number above 0 and also limits the
+  `--webhook` request.
+- `--fail-on` unchanged (`high|medium|low|never`, default `high`, no aliases; same exit codes as 2.0.0).
+- An unreachable host stays a HIGH finding and so exit 1; this is now stated in `--help` and the README (no legacy
+  stderr line, it is not a removed code).
+- Every error is one line, `tls-cert-watchdog: error: <what> (<what to do>)`; a failing `--webhook` uses it too
+  (exit code unchanged). An unexpected error is `unexpected <Type>: <message>` in the same style (exit 3).
+- A mistyped option or choice says `did you mean ...?`; option abbreviations (`--fail` for `--fail-on`) are an error.
+- Changed: running with no arguments prints the help on stderr and exits 2 (it used to say `no hosts given`, also exit 2).
+  Options without hosts still say `no hosts given`.
+- Tests: new `tests/test_cli_standard.py` and `tests/conformance_fixture.py`.
+
 ## Unreleased
 
 ## 2.0.0 - 2026-11-23
