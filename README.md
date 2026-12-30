@@ -19,7 +19,8 @@ warning page.
 ## Install
 
 ```sh
-pipx install git+https://git.canutethegreat.com/CanuteTheGreat/tls-cert-watchdog.git        # latest release branch; puts `tls-cert-watchdog` on PATH
+pipx install tls-cert-watchdog                                                              # from PyPI; puts `tls-cert-watchdog` on PATH
+pipx install git+https://git.canutethegreat.com/CanuteTheGreat/tls-cert-watchdog.git        # or straight from the source: the latest release branch
 pipx install git+https://git.canutethegreat.com/CanuteTheGreat/tls-cert-watchdog.git@v2.1.0  # a pinned release
 brew install canutethegreat/errant-tools/tls-cert-watchdog   # after: brew tap canutethegreat/errant-tools https://git.canutethegreat.com/CanuteTheGreat/homebrew-errant-tools
 scoop install errant-tools/tls-cert-watchdog                 # after: scoop bucket add errant-tools https://git.canutethegreat.com/CanuteTheGreat/scoop-errant-tools
@@ -30,7 +31,6 @@ Or download the single file (stdlib-only Python 3.8+) and run it directly:
 The download is named like the command: `tls-cert-watchdog.py` (the old name `cert_watch.py` redirects).
 Every [release](https://git.canutethegreat.com/CanuteTheGreat/tls-cert-watchdog/releases) has a changelog, the wheel, the sdist and a `SHA256SUMS` file.
 The checksums are signed (`SHA256SUMS.asc`). Verify: `gpg --verify SHA256SUMS.asc SHA256SUMS` (key: https://errant.solutions/signing-key.asc, fingerprint `5439 3549 39B9 C055 2A68  E9BB E323 A6A3 AC0A 6506`, also in `keys/release-signing.asc`).
-Not on PyPI yet, so plain `pipx install tls-cert-watchdog` doesn't work until it's published there.
 
 ## Usage
 
