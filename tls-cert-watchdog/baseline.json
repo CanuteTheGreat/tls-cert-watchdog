@@ -1,14 +1,31 @@
 {
  "id": "tls-cert-watchdog",
- "last_full": "2026-12-23",
- "sha": "1a6e89dcf66a5a966b6cc5511159bc6a6b37c5f3",
+ "last_full": "2026-12-30",
+ "sha": "b448e93173d7a107edaa7d1a02f688664082a2ee",
  "survivors": [
-  "cert_watch.x__main__mutmut_210",
-  "cert_watch.x__main__mutmut_213",
+  "cert_watch.x__main__mutmut_11",
+  "cert_watch.x__main__mutmut_14",
   "cert_watch.x__negotiate_starttls__mutmut_95",
+  "cert_watch.x_build_parser__mutmut_189",
+  "cert_watch.x_build_parser__mutmut_227",
+  "cert_watch.x_build_parser__mutmut_43",
+  "cert_watch.x_build_parser__mutmut_46",
+  "cert_watch.x_errant_positive_seconds__mutmut_14",
+  "cert_watch.x_errant_severity_reaches__mutmut_14",
   "cert_watch.x_parse_host__mutmut_24",
   "cert_watch.x_parse_host__mutmut_25",
   "cert_watch.x_parse_host__mutmut_27",
-  "cert_watch.x_parse_target__mutmut_2"
+  "cert_watch.x_parse_target__mutmut_2",
+  "cert_watch.x\u01c1ErrantFormatter\u01c1_fill_text__mutmut_37",
+  "cert_watch.x\u01c1ErrantFormatter\u01c1_fill_text__mutmut_38",
+  "cert_watch.x\u01c1ErrantParser\u01c1_ec_check_flags__mutmut_23",
+  "cert_watch.x\u01c1ErrantParser\u01c1_ec_check_flags__mutmut_26",
+  "cert_watch.x\u01c1ErrantParser\u01c1_ec_check_flags__mutmut_48",
+  "cert_watch.x\u01c1ErrantParser\u01c1error__mutmut_175",
+  "cert_watch.x\u01c1ErrantParser\u01c1error__mutmut_177",
+  "cert_watch.x\u01c1ErrantParser\u01c1error__mutmut_189",
+  "cert_watch.x\u01c1ErrantParser\u01c1error__mutmut_191",
+  "cert_watch.x\u01c1ErrantParser\u01c1error__mutmut_29",
+  "cert_watch.x\u01c1ErrantParser\u01c1error__mutmut_31"
  ]
 }
