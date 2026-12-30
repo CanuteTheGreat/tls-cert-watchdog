@@ -1,0 +1,15 @@
+# Known-equivalent mutants of tls-cert-watchdog itself (the shared block's are in mutation-equivalent-errant.txt): no test
+# can tell them from the original code, because no user can see a difference. The incremental mutation gate
+# (ci/mutation-incremental.py gate) reads every ci/mutation-equivalent*.txt as known survivors. Format: <mutmut key> # reason.
+# Do NOT add a mutant here without proving it equivalent; the floor in ci/mutation-min-score is unchanged.
+cert_watch.x__negotiate_starttls__mutmut_95 # IMAP loop: `return` instead of `break` ends the function the same way, nothing follows the if-chain
+cert_watch.x_parse_target__mutmut_2 # scheme = "" instead of None: only tested for truth (`if scheme`), both are false
+cert_watch.x_parse_host__mutmut_24 # rsplit(":") without maxsplit: the line is reached only with exactly one ":", so the same split
+cert_watch.x_parse_host__mutmut_25 # split(":", 1) instead of rsplit: exactly one ":" there, so the same split
+cert_watch.x_parse_host__mutmut_27 # rsplit(":", 2) instead of 1: exactly one ":" there, so the same split
+cert_watch.x_build_parser__mutmut_43 # --file metavar=None: argparse then shows the dest in capitals, which is FILE
+cert_watch.x_build_parser__mutmut_46 # --file without metavar: argparse then shows the dest in capitals, which is FILE
+cert_watch.x_build_parser__mutmut_189 # errant_add_fail_on without what="a finding": that is the function's default text
+cert_watch.x_build_parser__mutmut_227 # errant_add_timeout without the default 10: 10.0 is the function's default (help shows %g: 10)
+cert_watch.x__main__mutmut_11 # line.split("#") without maxsplit: only element [0] is used, the same text
+cert_watch.x__main__mutmut_14 # line.split("#", 2): only element [0] is used, the same text
